@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OC设定工坊 - 全功能版</title>
+  <link rel="stylesheet" href="CSS/style.css">
+  <!-- 引入html2canvas库用于导出图片 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>OC设定工坊</h1>
+    <p>打造专属于你的原创角色 | 支持多存档管理与导出</p>
+    <nav>
+      <a href="#generate" onclick="showGenerateView()">生成设定</a>
+      <a href="#myoc" onclick="showOCListView()">我的OC列表</a>
+      <a href="#template" onclick="showTemplateView()">模板库</a>
+    </nav>
+  </header>
+
+  <!-- 生成设定视图 -->
+  <div id="generateView" class="view active">
+    <div class="container">
+      <!-- 参数选择面板 -->
+      <div class="param-panel">
+        <h3>角色设定参数</h3>
+        <!-- 基础信息组 -->
+        <div class="param-group">
+          <h4>基础信息</h4>
+          <div class="param-item">
+            <label>角色名称</label>
+            <input type="text" id="name" placeholder="输入角色名字">
+          </div>
+          <div class="param-item">
+            <label>种族</label>
+            <select id="race">
+              <option value="人类">人类</option>
+              <option value="精灵">精灵</option>
+              <option value="兽人">兽人</option>
+              <option value="魔族">魔族</option>
+              <option value="半妖">半妖</option>
+              <option value="机械体">机械体</option>
+            </select>
+          </div>
+          <div class="param-item">
+            <label>性别</label>
+            <select id="gender">
+              <option value="男">男</option>
+              <option value="女">女</option>
+              <option value="无性别">无性别</option>
+              <option value="跨性别">跨性别</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="param-item">
+            <label>年龄</label>
+            <input type="number" id="age" min="0" max="1000" value="18" placeholder="输入年龄（可填永生/未知）">
+          </div>
+          <div class="param-item">
+            <label>身高(cm)</label>
+            <input type="number" id="height" min="50" max="300" value="170">
+          </div>
+        </div>
+
+        <!-- 外貌特征组 -->
+        <div class="param-group">
+          <h4>外貌特征</h4>
+          <div class="param-item">
+            <label>发色</label>
+            <input type="text" id="hairColor" placeholder="例如：银白/渐变粉蓝/墨绿">
+          </div>
+          <div class="param-item">
+            <label>瞳色</label>
+            <input type="text" id="eyeColor" placeholder="例如：猩红/金色竖瞳/异瞳（蓝+紫）">
+          </div>
+          <div class="param-item">
+            <label>标志性特征</label>
+            <input type="text" id="feature" placeholder="例如：左脸疤痕/机械义肢/兽耳">
+          </div>
+        </div>
+
+        <!-- 性格与能力组 -->
+        <div class="param-group">
+          <h4>性格与能力</h4>
+          <div class="param-item">
+            <label>性格关键词</label>
+            <input type="text" id="personality" placeholder="例如：高冷傲娇/温柔腹黑/热血冲动">
+          </div>
+          <div class="param-item">
+            <label>能力属性</label>
+            <select id="ability">
+              <option value="火">火</option>
+              <option value="水">水</option>
+              <option value="风">风</option>
+              <option value="雷">雷</option>
+              <option value="土">土</option>
+              <option value="光">光</option>
+              <option value="暗">暗</option>
+              <option value="无属性">无属性</option>
+            </select>
+          </div>
+          <div class="param-item">
+            <label>擅长技能</label>
+            <input type="text" id="skill" placeholder="例如：剑术/空间魔法/黑客技术/厨艺">
+          </div>
+          <div class="param-item">
+            <label>弱点/缺陷</label>
+            <input type="text" id="weakness" placeholder="例如：怕水/情感缺失/物理攻击弱">
+          </div>
+        </div>
+
+        <!-- 背景与关系组 -->
+        <div class="param-group">
+          <h4>背景与关系</h4>
+          <div class="param-item">
+            <label>阵营立场</label>
+            <select id="faction">
+              <option value="中立善良">中立善良</option>
+              <option value="守序正义">守序正义</option>
+              <option value="混沌邪恶">混沌邪恶</option>
+              <option value="绝对中立">绝对中立</option>
+              <option value="守序邪恶">守序邪恶</option>
+              <option value="混沌善良">混沌善良</option>
+            </select>
+          </div>
+          <div class="param-item">
+            <label>背景故事</label>
+            <textarea id="background" placeholder="简述角色的身世/经历"></textarea>
+          </div>
+          <div class="param-item">
+            <label>人际关系</label>
+            <textarea id="relationship" placeholder="例如：挚友-人类剑士林；宿敌-魔族亲王卡伦"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- OC展示卡片 -->
+      <div class="oc-card" id="ocCard">
+        <h2 id="ocName">我的原创角色</h2>
+        <div class="oc-info" id="ocContent">
+          <!-- 基础信息区 -->
+          <div class="oc-info-section">
+            <h4>基础信息</h4>
+            <p><strong>姓名：</strong>待填写</p>
+            <p><strong>种族：</strong>人类</p>
+            <p><strong>性别：</strong>男</p>
+            <p><strong>年龄：</strong>18岁</p>
+            <p><strong>身高：</strong>170cm</p>
+          </div>
+          <!-- 外貌特征区 -->
+          <div class="oc-info-section">
+            <h4>外貌特征</h4>
+            <p><strong>发色：</strong>待填写</p>
+            <p><strong>瞳色：</strong>待填写</p>
+            <p><strong>标志性特征：</strong>待填写</p>
+          </div>
+          <!-- 性格与能力区 -->
+          <div class="oc-info-section">
+            <h4>性格与能力</h4>
+            <p><strong>性格：</strong>待填写</p>
+            <p><strong>能力属性：</strong>火</p>
+            <p><strong>擅长技能：</strong>待填写</p>
+            <p><strong>弱点/缺陷：</strong>待填写</p>
+          </div>
+          <!-- 背景与关系区 -->
+          <div class="oc-info-section">
+            <h4>背景与关系</h4>
+            <p><strong>阵营立场：</strong>中立善良</p>
+            <p><strong>背景故事：</strong>待填写</p>
+            <p><strong>人际关系：</strong>待填写</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作按钮组 -->
+    <div class="btn-group">
+      <button onclick="generateOC()">随机生成设定</button>
+      <button onclick="updateOC()">更新自定义设定</button>
+      <button onclick="saveAsNewOC()" class="save">保存为新OC</button>
+      <button onclick="saveCoverOC()" class="save" id="coverBtn" disabled>覆盖保存OC</button>
+      <button onclick="resetOC()" class="reset">重置设定</button>
+      <button onclick="exportOCAsText()" class="export">导出为文本</button>
+      <button onclick="exportOCAsImage()" class="export">导出为图片</button>
+    </div>
+  </div>
+
+  <!-- OC列表视图 -->
+  <div id="ocListView" class="view">
+    <div class="oc-list-container">
+      <h2>我的OC存档列表</h2>
+      <div id="ocList" class="oc-list">
+        <!-- OC列表项将通过JS动态生成 -->
+        <div class="empty-tip">暂无OC存档，快去创建吧！</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 模板库视图 -->
+  <div id="templateView" class="view">
+    <div class="template-container">
+      <h2>OC设定模板库</h2>
+      <p class="template-desc">选择一个预设模板快速生成OC设定</p>
+      <div id="templateList" class="template-list">
+        <!-- 模板项将通过JS动态生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 重命名弹窗 -->
+  <div id="renameModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeRenameModal()">&times;</span>
+      <h3>重命名OC</h3>
+      <input type="text" id="newName" placeholder="输入新的OC名称">
+      <button onclick="confirmRename()" class="save">确认重命名</button>
+    </div>
+  </div>
+
+  <!-- 提示框 -->
+  <div id="notification" class="notification"></div>
+
+  <script src="JS/script.js"></script>
+</body>
+</html>
